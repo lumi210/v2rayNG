@@ -15,6 +15,7 @@ android {
         versionCode = 673
         versionName = "1.10.24"
         multiDexEnabled = true
+        buildConfigField("String", "FIXED_SUB_URL", "\"https://sk.magicr.ggff.net/81795a7f-e7b0-40ab-942b-4043269c7bad/sub\"")
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {

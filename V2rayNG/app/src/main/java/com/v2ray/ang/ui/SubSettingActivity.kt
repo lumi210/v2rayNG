@@ -14,6 +14,7 @@ import com.v2ray.ang.dto.SubscriptionItem
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.FixedSubscriptionManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.helper.SimpleItemTouchHelperCallback
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,12 @@ class SubSettingActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+
+        if (!FixedSubscriptionManager.allowsManualSubscriptionManagement()) {
+            toastError(R.string.fixed_subscription_locked)
+            finish()
+            return
+        }
 
         title = getString(R.string.title_sub_setting)
 

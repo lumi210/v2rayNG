@@ -164,6 +164,9 @@ object AngConfigManager {
      * @return A pair containing the number of configurations and subscriptions imported.
      */
     fun importBatchConfig(server: String?, subid: String, append: Boolean): Pair<Int, Int> {
+        if (!FixedSubscriptionManager.allowsManualImport()) {
+            return 0 to 0
+        }
         var count = parseBatchConfig(Utils.decode(server), subid, append)
         if (count <= 0) {
             count = parseBatchConfig(server, subid, append)
@@ -386,6 +389,7 @@ object AngConfigManager {
      * @return The number of configurations updated.
      */
     fun updateConfigViaSubAll(): Int {
+        FixedSubscriptionManager.enforce()
         var count = 0
         try {
             MmkvManager.decodeSubscriptions().forEach {
@@ -406,24 +410,32 @@ object AngConfigManager {
      */
     fun updateConfigViaSub(it: Pair<String, SubscriptionItem>): Int {
         try {
+            if (!FixedSubscriptionManager.isFixedSubscription(it.first)) {
+                return 0
+            }
+            val subscription = FixedSubscriptionManager.sanitize(it.second)
             if (TextUtils.isEmpty(it.first)
-                || TextUtils.isEmpty(it.second.remarks)
-                || TextUtils.isEmpty(it.second.url)
+                || TextUtils.isEmpty(subscription.remarks)
+                || TextUtils.isEmpty(subscription.url)
             ) {
                 return 0
             }
-            if (!it.second.enabled) {
+            if (!subscription.enabled) {
                 return 0
             }
-            val url = HttpUtil.toIdnUrl(it.second.url)
+            if (!FixedSubscriptionManager.isFixedSubscriptionUrl(subscription.url)) {
+                return 0
+            }
+            val url = HttpUtil.toIdnUrl(subscription.url)
             if (!Utils.isValidUrl(url)) {
                 return 0
             }
-            if (!it.second.allowInsecureUrl) {
+            if (!subscription.allowInsecureUrl) {
                 if (!Utils.isValidSubUrl(url)) {
                     return 0
                 }
             }
+            MmkvManager.encodeSubscription(it.first, subscription)
             Log.i(AppConfig.TAG, url)
 
             var configText = try {
@@ -477,9 +489,12 @@ object AngConfigManager {
      * @return The number of subscriptions imported.
      */
     private fun importUrlAsSubscription(url: String): Int {
+        if (!FixedSubscriptionManager.isFixedSubscriptionUrl(url)) {
+            return 0
+        }
         val subscriptions = MmkvManager.decodeSubscriptions()
         subscriptions.forEach {
-            if (it.second.url == url) {
+            if (FixedSubscriptionManager.isFixedSubscription(it.first)) {
                 return 0
             }
         }

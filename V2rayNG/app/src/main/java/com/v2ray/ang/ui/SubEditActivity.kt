@@ -12,6 +12,7 @@ import com.v2ray.ang.databinding.ActivitySubEditBinding
 import com.v2ray.ang.dto.SubscriptionItem
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastSuccess
+import com.v2ray.ang.handler.FixedSubscriptionManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
@@ -28,10 +29,15 @@ class SubEditActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        if (!FixedSubscriptionManager.allowsManualSubscriptionManagement()) {
+            toast(R.string.fixed_subscription_locked)
+            finish()
+            return
+        }
         title = getString(R.string.title_sub_setting)
 
         val subItem = MmkvManager.decodeSubscription(editSubId)
-        if (subItem != null) {
+
             bindingServer(subItem)
         } else {
             clearServer()

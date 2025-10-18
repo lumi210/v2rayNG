@@ -20,6 +20,7 @@ import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.FixedSubscriptionManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SpeedtestManager
@@ -80,6 +81,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @param guid The GUID of the server to remove.
      */
     fun removeServer(guid: String) {
+        if (!FixedSubscriptionManager.allowsManualServerManagement()) {
+            return
+        }
         serverList.remove(guid)
         MmkvManager.removeServer(guid)
         val index = getPosition(guid)
@@ -186,6 +190,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @return The number of exported servers.
      */
     fun exportAllServer(): Int {
+        if (!FixedSubscriptionManager.allowsManualImport()) {
+            return 0
+        }
         val serverListCopy =
             if (subscriptionId.isEmpty() && keywordFilter.isEmpty()) {
                 serverList
@@ -302,6 +309,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @return The number of removed servers.
      */
     fun removeDuplicateServer(): Int {
+        if (!FixedSubscriptionManager.allowsManualServerManagement()) {
+            return 0
+        }
         val serversCacheCopy = mutableListOf<Pair<String, ProfileItem>>()
         for (it in serversCache) {
             val config = MmkvManager.decodeServerConfig(it.guid) ?: continue
@@ -332,6 +342,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @return The number of removed servers.
      */
     fun removeAllServer(): Int {
+        if (!FixedSubscriptionManager.allowsManualServerManagement()) {
+            return 0
+        }
         val count =
             if (subscriptionId.isEmpty() && keywordFilter.isEmpty()) {
                 MmkvManager.removeAllServer()
@@ -350,6 +363,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * @return The number of removed servers.
      */
     fun removeInvalidServer(): Int {
+        if (!FixedSubscriptionManager.allowsManualServerManagement()) {
+            return 0
+        }
         var count = 0
         if (subscriptionId.isEmpty() && keywordFilter.isEmpty()) {
             count += MmkvManager.removeInvalidServer("")

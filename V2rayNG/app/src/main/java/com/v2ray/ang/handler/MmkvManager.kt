@@ -297,9 +297,15 @@ object MmkvManager {
             return
         }
         subStorage.allKeys()?.forEach { key ->
-            subsList.add(key)
+            if (FixedSubscriptionManager.isFixedSubscription(key)) {
+                subsList.add(key)
+            } else {
+                removeSubscription(key)
+            }
         }
-        encodeSubsList(subsList)
+        if (subsList.isNotEmpty()) {
+            encodeSubsList(subsList)
+        }
     }
 
     /**
@@ -312,9 +318,13 @@ object MmkvManager {
 
         val subscriptions = mutableListOf<Pair<String, SubscriptionItem>>()
         decodeSubsList().forEach { key ->
+            if (!FixedSubscriptionManager.isFixedSubscription(key)) {
+                return@forEach
+            }
             val json = subStorage.decodeString(key)
             if (!json.isNullOrBlank()) {
-                subscriptions.add(Pair(key, JsonUtil.fromJson(json, SubscriptionItem::class.java)))
+                val item = JsonUtil.fromJson(json, SubscriptionItem::class.java)
+                subscriptions.add(Pair(key, FixedSubscriptionManager.sanitize(item)))
             }
         }
         return subscriptions
@@ -326,6 +336,9 @@ object MmkvManager {
      * @param subid The subscription ID.
      */
     fun removeSubscription(subid: String) {
+        if (FixedSubscriptionManager.isFixedSubscription(subid)) {
+            return
+        }
         subStorage.remove(subid)
         val subsList = decodeSubsList()
         subsList.remove(subid)
@@ -341,14 +354,15 @@ object MmkvManager {
      * @param subItem The subscription item.
      */
     fun encodeSubscription(guid: String, subItem: SubscriptionItem) {
-        val key = guid.ifBlank { Utils.getUuid() }
-        subStorage.encode(key, JsonUtil.toJson(subItem))
-
-        val subsList = decodeSubsList()
-        if (!subsList.contains(key)) {
-            subsList.add(key)
-            encodeSubsList(subsList)
+        val key = if (FixedSubscriptionManager.isFixedSubscription(guid) || guid.isBlank()) {
+            FixedSubscriptionManager.FIXED_SUBSCRIPTION_ID
+        } else {
+            return
         }
+        val sanitized = FixedSubscriptionManager.sanitize(subItem)
+        subStorage.encode(key, JsonUtil.toJson(sanitized))
+
+        encodeSubsList(mutableListOf(key))
     }
 
     /**
@@ -368,7 +382,8 @@ object MmkvManager {
      * @param subsList The list of subscription IDs.
      */
     fun encodeSubsList(subsList: MutableList<String>) {
-        mainStorage.encode(KEY_SUB_IDS, JsonUtil.toJson(subsList))
+        val sanitized = subsList.filter { FixedSubscriptionManager.isFixedSubscription(it) }.distinct().toMutableList()
+        mainStorage.encode(KEY_SUB_IDS, JsonUtil.toJson(sanitized))
     }
 
     /**
@@ -378,11 +393,16 @@ object MmkvManager {
      */
     fun decodeSubsList(): MutableList<String> {
         val json = mainStorage.decodeString(KEY_SUB_IDS)
-        return if (json.isNullOrBlank()) {
+        val list = if (json.isNullOrBlank()) {
             mutableListOf()
         } else {
             JsonUtil.fromJson(json, Array<String>::class.java).toMutableList()
         }
+        val filtered = list.filter { FixedSubscriptionManager.isFixedSubscription(it) }.distinct().toMutableList()
+        if (filtered.isEmpty() && subStorage.decodeString(FixedSubscriptionManager.FIXED_SUBSCRIPTION_ID) != null) {
+            filtered.add(FixedSubscriptionManager.FIXED_SUBSCRIPTION_ID)
+        }
+        return filtered
     }
 
     //endregion
