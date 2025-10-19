@@ -164,6 +164,9 @@ object AngConfigManager {
      * @return A pair containing the number of configurations and subscriptions imported.
      */
     fun importBatchConfig(server: String?, subid: String, append: Boolean): Pair<Int, Int> {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            return 0 to 0
+        }
         var count = parseBatchConfig(Utils.decode(server), subid, append)
         if (count <= 0) {
             count = parseBatchConfig(server, subid, append)
@@ -507,6 +510,7 @@ object AngConfigManager {
         guidList: List<String>,
         subid: String
     ): String? {
+        if (AppConfig.LOCKED_SUB_ONLY) return null
         if (guidList.isEmpty()) {
             return null
         }

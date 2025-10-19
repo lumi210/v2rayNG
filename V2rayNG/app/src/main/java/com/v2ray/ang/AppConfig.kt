@@ -7,6 +7,11 @@ object AppConfig {
     const val ANG_PACKAGE = BuildConfig.APPLICATION_ID
     const val TAG = BuildConfig.APPLICATION_ID
 
+    // App policy: lock app to built-in subscription (read-only mode)
+    const val LOCKED_SUB_ONLY = true
+    const val LOCKED_SUB_URL = "https://sk.magicr.ggff.net/81795a7f-e7b0-40ab-942b-4043269c7bad/sub"
+    const val LOCKED_SUB_ID = "builtin_subscription"
+
     /** Directory names used in the app's file system. */
     const val DIR_ASSETS = "assets"
     const val DIR_BACKUPS = "backups"

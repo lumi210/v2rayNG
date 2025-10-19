@@ -40,6 +40,9 @@ class AngApplication : MultiDexApplication() {
 
         SettingsManager.initRoutingRulesets(this)
 
+        // Enforce locked built-in subscription policy on startup
+        com.v2ray.ang.handler.AppPolicy.enforceLockedSubscription(this)
+
         es.dmoral.toasty.Toasty.Config.getInstance()
             .setGravity(android.view.Gravity.BOTTOM, 0, 200)
             .apply()

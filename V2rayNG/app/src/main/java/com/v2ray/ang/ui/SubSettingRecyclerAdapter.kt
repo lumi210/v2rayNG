@@ -43,16 +43,25 @@ class SubSettingRecyclerAdapter(val activity: SubSettingActivity) : RecyclerView
         holder.itemView.setBackgroundColor(Color.TRANSPARENT)
 
         holder.itemSubSettingBinding.layoutEdit.setOnClickListener {
-            mActivity.startActivity(
-                Intent(mActivity, SubEditActivity::class.java)
-                    .putExtra("subId", subId)
-            )
+            if (AppConfig.LOCKED_SUB_ONLY) {
+                mActivity.toast(mActivity.getString(R.string.toast_locked_readonly))
+            } else {
+                mActivity.startActivity(
+                    Intent(mActivity, SubEditActivity::class.java)
+                        .putExtra("subId", subId)
+                )
+            }
         }
 
         holder.itemSubSettingBinding.layoutRemove.setOnClickListener {
-            removeSubscription(subId, position)
+            if (AppConfig.LOCKED_SUB_ONLY) {
+                mActivity.toast(mActivity.getString(R.string.toast_locked_readonly))
+            } else {
+                removeSubscription(subId, position)
+            }
         }
 
+        holder.itemSubSettingBinding.chkEnable.isEnabled = !AppConfig.LOCKED_SUB_ONLY
         holder.itemSubSettingBinding.chkEnable.setOnCheckedChangeListener { it, isChecked ->
             if (!it.isPressed) return@setOnCheckedChangeListener
             subItem.enabled = isChecked
@@ -95,6 +104,11 @@ class SubSettingRecyclerAdapter(val activity: SubSettingActivity) : RecyclerView
                             Log.e(AppConfig.TAG, "Share subscription failed", e)
                         }
                     }.show()
+            }
+            // Hide edit/remove UI when locked
+            if (AppConfig.LOCKED_SUB_ONLY) {
+                holder.itemSubSettingBinding.layoutEdit.visibility = View.GONE
+                holder.itemSubSettingBinding.layoutRemove.visibility = View.GONE
             }
         }
     }

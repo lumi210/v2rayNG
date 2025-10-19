@@ -326,6 +326,13 @@ object MmkvManager {
      * @param subid The subscription ID.
      */
     fun removeSubscription(subid: String) {
+        if (com.v2ray.ang.AppConfig.LOCKED_SUB_ONLY) {
+            val sub = decodeSubscription(subid)
+            // Prevent removing built-in subscription
+            if (subid == com.v2ray.ang.AppConfig.LOCKED_SUB_ID || sub?.url == com.v2ray.ang.AppConfig.LOCKED_SUB_URL) {
+                return
+            }
+        }
         subStorage.remove(subid)
         val subsList = decodeSubsList()
         subsList.remove(subid)
@@ -341,6 +348,13 @@ object MmkvManager {
      * @param subItem The subscription item.
      */
     fun encodeSubscription(guid: String, subItem: SubscriptionItem) {
+        if (com.v2ray.ang.AppConfig.LOCKED_SUB_ONLY) {
+            // Only allow encoding the built-in subscription
+            val isBuiltin = guid == com.v2ray.ang.AppConfig.LOCKED_SUB_ID || subItem.url == com.v2ray.ang.AppConfig.LOCKED_SUB_URL
+            if (!isBuiltin) {
+                return
+            }
+        }
         val key = guid.ifBlank { Utils.getUuid() }
         subStorage.encode(key, JsonUtil.toJson(subItem))
 

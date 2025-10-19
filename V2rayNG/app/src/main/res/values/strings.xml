@@ -340,6 +340,9 @@
     <string name="update_check_pre_release">Check Pre-release</string>
     <string name="update_checking_for_update">Checking for update…</string>
 
+    <!-- Locked policy toast -->
+    <string name="toast_locked_readonly">已禁用：仅允许使用内置订阅</string>
+
     <string-array name="share_method">
         <item>QRcode</item>
         <item>Export to clipboard</item>

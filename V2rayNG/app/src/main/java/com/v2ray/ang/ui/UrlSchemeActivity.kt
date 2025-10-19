@@ -25,7 +25,9 @@ class UrlSchemeActivity : BaseActivity() {
 
         try {
             intent.apply {
-                if (action == Intent.ACTION_SEND) {
+                if (AppConfig.LOCKED_SUB_ONLY) {
+                    toast(getString(R.string.toast_locked_readonly))
+                } else if (action == Intent.ACTION_SEND) {
                     if ("text/plain" == type) {
                         intent.getStringExtra(Intent.EXTRA_TEXT)?.let {
                             parseUri(it, null)
@@ -60,6 +62,7 @@ class UrlSchemeActivity : BaseActivity() {
     }
 
     private fun parseUri(uriString: String?, fragment: String?) {
+        if (AppConfig.LOCKED_SUB_ONLY) return
         if (uriString.isNullOrEmpty()) {
             return
         }

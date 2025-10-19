@@ -308,6 +308,10 @@ class ServerActivity : BaseActivity() {
         } else {
             clearServer()
         }
+
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            disableEditing()
+        }
     }
 
     /**
@@ -445,6 +449,10 @@ class ServerActivity : BaseActivity() {
      * save server config
      */
     private fun saveServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return false
+        }
         if (TextUtils.isEmpty(et_remarks.text.toString())) {
             toast(R.string.server_lab_remarks)
             return false
@@ -615,6 +623,10 @@ class ServerActivity : BaseActivity() {
      * delete server config
      */
     private fun deleteServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         if (editGuid.isNotEmpty()) {
             if (editGuid != MmkvManager.getSelectServer()) {
                 if (MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE) == true) {
@@ -651,6 +663,10 @@ class ServerActivity : BaseActivity() {
         } else {
             delButton?.isVisible = false
         }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            delButton?.isVisible = false
+            saveButton?.isVisible = false
+        }
 
         return super.onCreateOptionsMenu(menu)
     }
@@ -667,5 +683,50 @@ class ServerActivity : BaseActivity() {
         }
 
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun disableEditing() {
+        listOf(
+            et_remarks,
+            et_address,
+            et_port,
+            et_id,
+            et_security,
+            et_sni,
+            et_request_host,
+            et_path,
+            et_public_key,
+            et_preshared_key,
+            et_short_id,
+            et_spider_x,
+            et_mldsa65_verify,
+            et_reserved1,
+            et_local_address,
+            et_local_mtu,
+            et_obfs_password,
+            et_port_hop,
+            et_port_hop_interval,
+            et_pinsha256,
+            et_bandwidth_down,
+            et_bandwidth_up,
+            et_extra
+        ).forEach { view ->
+            view?.isEnabled = false
+            view?.isClickable = false
+            view?.isFocusable = false
+        }
+        listOf(
+            sp_flow,
+            sp_security,
+            sp_stream_security,
+            sp_allow_insecure,
+            sp_stream_fingerprint,
+            sp_network,
+            sp_header_type,
+            sp_stream_alpn
+        ).forEach { sp ->
+            sp?.isEnabled = false
+            sp?.isClickable = false
+        }
     }
 }
