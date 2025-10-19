@@ -26,6 +26,11 @@ class ScScannerActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_none)
+        if (com.v2ray.ang.AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            finish()
+            return
+        }
         importQRcode()
     }
 

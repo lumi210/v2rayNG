@@ -49,13 +49,21 @@ class SubSettingActivity : BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.action_sub_setting, menu)
+        if (com.v2ray.ang.AppConfig.LOCKED_SUB_ONLY) {
+            menu.findItem(R.id.add_config)?.isVisible = false
+        }
         return super.onCreateOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
         R.id.add_config -> {
-            startActivity(Intent(this, SubEditActivity::class.java))
-            true
+            if (com.v2ray.ang.AppConfig.LOCKED_SUB_ONLY) {
+                toastError(R.string.toast_locked_readonly)
+                true
+            } else {
+                startActivity(Intent(this, SubEditActivity::class.java))
+                true
+            }
         }
 
         R.id.sub_update -> {

@@ -95,15 +95,18 @@ class MainRecyclerAdapter(val activity: MainActivity) : RecyclerView.Adapter<Mai
                 holder.itemMainBinding.layoutMore.visibility = View.VISIBLE
 
                 //share method
-                val shareOptions = if (isCustom) share_method_more.asList().takeLast(3) else share_method_more.asList()
+                val shareOptions = if (AppConfig.LOCKED_SUB_ONLY) {
+                    // Only allow share options
+                    share_method.asList()
+                } else if (isCustom) share_method_more.asList().takeLast(3) else share_method_more.asList()
 
                 holder.itemMainBinding.layoutMore.setOnClickListener {
-                    shareServer(guid, profile, position, shareOptions, if (isCustom) 2 else 0)
+                    shareServer(guid, profile, position, shareOptions, if (isCustom || AppConfig.LOCKED_SUB_ONLY) 0 else 0)
                 }
             } else {
                 holder.itemMainBinding.layoutShare.visibility = View.VISIBLE
-                holder.itemMainBinding.layoutEdit.visibility = View.VISIBLE
-                holder.itemMainBinding.layoutRemove.visibility = View.VISIBLE
+                holder.itemMainBinding.layoutEdit.visibility = if (AppConfig.LOCKED_SUB_ONLY) View.GONE else View.VISIBLE
+                holder.itemMainBinding.layoutRemove.visibility = if (AppConfig.LOCKED_SUB_ONLY) View.GONE else View.VISIBLE
                 holder.itemMainBinding.layoutMore.visibility = View.GONE
 
                 //share method
@@ -114,10 +117,10 @@ class MainRecyclerAdapter(val activity: MainActivity) : RecyclerView.Adapter<Mai
                 }
 
                 holder.itemMainBinding.layoutEdit.setOnClickListener {
-                    editServer(guid, profile)
+                    if (AppConfig.LOCKED_SUB_ONLY) mActivity.toast(mActivity.getString(R.string.toast_locked_readonly)) else editServer(guid, profile)
                 }
                 holder.itemMainBinding.layoutRemove.setOnClickListener {
-                    removeServer(guid, position)
+                    if (AppConfig.LOCKED_SUB_ONLY) mActivity.toast(mActivity.getString(R.string.toast_locked_readonly)) else removeServer(guid, position)
                 }
             }
 

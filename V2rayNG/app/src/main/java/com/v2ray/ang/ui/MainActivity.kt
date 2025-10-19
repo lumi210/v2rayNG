@@ -171,6 +171,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
         binding.navView.setNavigationItemSelectedListener(this)
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            // Hide subscription settings entry in drawer
+            binding.navView.menu.findItem(R.id.sub_setting)?.isVisible = false
+        }
 
         initGroupTab()
         setupViewModel()
@@ -309,6 +313,29 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
                 false
             }
         }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            // Hide all import and modification entries when locked
+            val idsToHide = listOf(
+                R.id.import_qrcode,
+                R.id.import_clipboard,
+                R.id.import_local,
+                R.id.import_manually_vmess,
+                R.id.import_manually_vless,
+                R.id.import_manually_ss,
+                R.id.import_manually_socks,
+                R.id.import_manually_http,
+                R.id.import_manually_trojan,
+                R.id.import_manually_wireguard,
+                R.id.import_manually_hysteria2,
+                R.id.del_all_config,
+                R.id.del_duplicate_config,
+                R.id.del_invalid_config,
+                R.id.intelligent_selection_all
+            )
+            idsToHide.forEach { id ->
+                menu.findItem(id)?.isVisible = false
+            }
+        }
         return super.onCreateOptionsMenu(menu)
     }
 
@@ -428,6 +455,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
     }
 
     private fun importManually(createConfigType: Int) {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return
+        }
         startActivity(
             Intent()
                 .putExtra("createConfigType", createConfigType)
@@ -440,6 +471,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
      * import config from qrcode
      */
     private fun importQRcode(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         val permission = Manifest.permission.CAMERA
         if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
             scanQRCodeForConfig.launch(Intent(this, ScannerActivity::class.java))
@@ -455,6 +490,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
      */
     private fun importClipboard()
             : Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         try {
             val clipboard = Utils.getClipboard(this)
             importBatchConfig(clipboard)
@@ -498,6 +537,10 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
      * import config from local config file
      */
     private fun importConfigLocal(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         try {
             showFileChooser()
         } catch (e: Exception) {
@@ -682,7 +725,13 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         // Handle navigation view item clicks here.
         when (item.itemId) {
-            R.id.sub_setting -> requestSubSettingActivity.launch(Intent(this, SubSettingActivity::class.java))
+            R.id.sub_setting -> {
+                if (AppConfig.LOCKED_SUB_ONLY) {
+                    toast(getString(R.string.toast_locked_readonly))
+                } else {
+                    requestSubSettingActivity.launch(Intent(this, SubSettingActivity::class.java))
+                }
+            }
             R.id.per_app_proxy_settings -> startActivity(Intent(this, PerAppProxyActivity::class.java))
             R.id.routing_setting -> requestSubSettingActivity.launch(Intent(this, RoutingSettingActivity::class.java))
             R.id.user_asset_setting -> startActivity(Intent(this, UserAssetActivity::class.java))

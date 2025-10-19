@@ -36,6 +36,29 @@ class SubEditActivity : BaseActivity() {
         } else {
             clearServer()
         }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            // Make fields read-only
+            listOf(
+                binding.etRemarks,
+                binding.etUrl,
+                binding.etFilter,
+                binding.etIntelligentSelectionFilter,
+                binding.etPreProfile,
+                binding.etNextProfile
+            ).forEach {
+                it.isEnabled = false
+                it.isClickable = false
+                it.isFocusable = false
+            }
+            listOf(
+                binding.chkEnable,
+                binding.autoUpdateCheck,
+                binding.allowInsecureUrl
+            ).forEach {
+                it.isEnabled = false
+                it.isClickable = false
+            }
+        }
     }
 
     /**
@@ -72,6 +95,10 @@ class SubEditActivity : BaseActivity() {
      * save server config
      */
     private fun saveServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return false
+        }
         val subItem = MmkvManager.decodeSubscription(editSubId) ?: SubscriptionItem()
 
         subItem.remarks = binding.etRemarks.text.toString()
@@ -112,6 +139,10 @@ class SubEditActivity : BaseActivity() {
      * save server config
      */
     private fun deleteServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         if (editSubId.isNotEmpty()) {
             if (MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE) == true) {
                 AlertDialog.Builder(this).setMessage(R.string.del_config_comfirm)
@@ -146,6 +177,10 @@ class SubEditActivity : BaseActivity() {
 
         if (editSubId.isEmpty()) {
             del_config?.isVisible = false
+        }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            del_config?.isVisible = false
+            save_config?.isVisible = false
         }
 
         return super.onCreateOptionsMenu(menu)

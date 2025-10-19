@@ -44,6 +44,12 @@ class ServerCustomConfigActivity : BaseActivity() {
         } else {
             clearServer()
         }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            binding.etRemarks.isEnabled = false
+            binding.etRemarks.isClickable = false
+            binding.etRemarks.isFocusable = false
+            binding.editor.isEnabled = false
+        }
     }
 
     /**
@@ -70,6 +76,10 @@ class ServerCustomConfigActivity : BaseActivity() {
      * save server config
      */
     private fun saveServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return false
+        }
         if (TextUtils.isEmpty(binding.etRemarks.text.toString())) {
             toast(R.string.server_lab_remarks)
             return false
@@ -101,6 +111,10 @@ class ServerCustomConfigActivity : BaseActivity() {
      * save server config
      */
     private fun deleteServer(): Boolean {
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            toast(getString(R.string.toast_locked_readonly))
+            return true
+        }
         if (editGuid.isNotEmpty()) {
             AlertDialog.Builder(this).setMessage(R.string.del_config_comfirm)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -127,6 +141,10 @@ class ServerCustomConfigActivity : BaseActivity() {
             }
         } else {
             delButton?.isVisible = false
+        }
+        if (AppConfig.LOCKED_SUB_ONLY) {
+            delButton?.isVisible = false
+            saveButton?.isVisible = false
         }
 
         return super.onCreateOptionsMenu(menu)
